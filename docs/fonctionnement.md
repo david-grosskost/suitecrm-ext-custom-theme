@@ -90,7 +90,10 @@ couvre ce que YUI écrit directement sur ses tableaux.
 **Le choix de l'utilisateur** : `legacy/index.php?entryPoint=customThemeScheme`, réservé aux
 utilisateurs connectés, le lit (GET) ou le change (POST, champ `scheme`) dans ses préférences
 (catégorie `custom_theme`). Le navigateur le garde aussi, pour l'afficher dès le premier
-instant et sur l'écran de connexion, où personne n'est encore connu.
+instant et sur l'écran de connexion, où personne n'est encore connu. Le module ne le demande
+qu'une fois l'utilisateur connecté, menu affiché : demandé depuis l'écran de connexion,
+SuiteCRM renvoyait le navigateur vers cet écran, en boucle, jusqu'à ce que le pare-feu
+applicatif du serveur bloque l'adresse (trop de réponses 403).
 
 ## La page d'administration
 
