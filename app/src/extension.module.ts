@@ -902,8 +902,8 @@ export class ExtensionModule {
         const theme = await answer.json() as Payload;
 
         // The light colours, then the user's choice: the one remembered in
-        // this browser at once, the one kept in their preferences as soon as
-        // it is known (none on the login screen).
+        // this browser at once, the one kept in their preferences once
+        // someone is logged in (see below).
         variables = {light: theme.variables ?? {}, dark: theme.dark?.variables ?? theme.variables ?? {}};
         showScheme(shown);
         onSystemChange(() => showScheme(shown));
@@ -915,7 +915,6 @@ export class ExtensionModule {
                 }
             });
         };
-        keptChoice();
         const tint = tintOf(theme.dark?.variables?.['--st-surface'], {...theme.dark?.angular, ...theme.dark?.legacy});
         // The colours are set at once, so the login screen is themed too,
         // and that screen is stripped of what it does not need. The rail
@@ -926,9 +925,15 @@ export class ExtensionModule {
         void dressTheApplication(theme.angular ?? {}, theme.dark?.angular ?? {}, tint);
         const painted = await paintIcons(theme.accents ?? {});
         // The layout goes on whether or not the menu came: see menuDrawn.
-        await menuDrawn();
-        // Someone just logged in: their choice is known now.
-        keptChoice();
+        const drawn = await menuDrawn();
+        // Someone is logged in, the menu says so: their choice can be asked
+        // now. Never before: the entry point is for logged-in users, and
+        // asked from the login screen SuiteCRM answers by sending the browser
+        // back to it, again and again (a reload loop, which the WAF of the
+        // server ends up taking for an attack).
+        if (drawn && !loginShowing()) {
+            keptChoice();
+        }
 
         styleSheet().textContent = layout(theme.rail ?? {width: 56, open: 240}) + darkLayout();
         applyPin(readPin());
