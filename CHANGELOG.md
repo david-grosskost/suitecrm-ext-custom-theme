@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.2](https://github.com/david-grosskost/suitecrm-ext-custom-theme/compare/v0.3.1...v0.3.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* ask the dark mode choice only once logged in ([#18](https://github.com/david-grosskost/suitecrm-ext-custom-theme/issues/18)) ([2b0df35](https://github.com/david-grosskost/suitecrm-ext-custom-theme/commit/2b0df35943543598924886d7c27cb112b7181ffb))
+
 ## [0.3.1](https://github.com/david-grosskost/suitecrm-ext-custom-theme/compare/v0.3.0...v0.3.1) (2026-11-27)
 
 
