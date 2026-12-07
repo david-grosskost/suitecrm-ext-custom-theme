@@ -47,6 +47,13 @@ couleurs : il ne sert donc que les couleurs choisies et les accents des modules 
 de SuiteCRM, rien de l'instance ni de ses données (un module maison ne doit pas voir son nom
 exposé avant connexion).
 
+Le logo du client : à chaque chargement, le module redemande au serveur le fichier
+`custom/themes/default/images/company_logo.png` (une requête légère, le plus souvent « non
+modifié ») et ajoute sa version (`ETag`) à l'adresse du logo du bandeau et de celui que
+SuiteCRM affiche lui-même (écran de connexion) : un nouveau logo s'affiche tout de suite au
+lieu de celui que le navigateur garde. Lu côté navigateur : le scanner du Chargeur de module
+refuse toute fonction de fichier en PHP.
+
 Le module Angular pose ensuite les variables CSS, puis recolore deux familles d'écrans :
 
 - **les écrans de SuiteCRM 8** (listes, fiches, administration) : il lit la feuille de style

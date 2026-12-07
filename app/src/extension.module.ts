@@ -22,8 +22,43 @@ import {
 const THEME_URL = 'legacy/index.php?entryPoint=customTheme';
 const ICON_URL = (module: string): string => `legacy/themes/suite8/images/${module}.svg`;
 // The client's logo, through SuiteCRM's own door: it serves the one uploaded
-// in Administration, and its default when none was.
+// in Administration, and its default when none was. Browsers keep it a long
+// time: its version makes a new address for a new logo.
 const LOGO_URL = 'legacy/index.php?entryPoint=getImage&themeName=suite8&imageName=company_logo.png';
+// The file SuiteCRM writes when a logo is saved (Administration, logo.php of
+// the core). Asked again on each load (a light request, mostly answered « not
+// modified »): its validator is the version. Read here, not on the server,
+// because the Module Loader's scanner refuses every file function in PHP.
+const LOGO_FILE = 'legacy/custom/themes/default/images/company_logo.png';
+let logoVersion = '';
+const readLogoVersion = async (): Promise<string> => {
+    try {
+        const answer = await fetch(LOGO_FILE, {method: 'HEAD', cache: 'no-cache', credentials: 'same-origin'});
+
+        return answer.ok ? (answer.headers.get('etag') ?? answer.headers.get('last-modified') ?? '') : '';
+    } catch {
+        return '';
+    }
+};
+const logoUrl = (): string => logoVersion === '' ? LOGO_URL : `${LOGO_URL}&v=${encodeURIComponent(logoVersion)}`;
+
+/**
+ * SuiteCRM's own logo (login screen, its header) points at the file itself,
+ * which browsers keep too: the same version is added to its address. Watched,
+ * because Angular draws those images whenever the screen changes.
+ */
+const freshLogos = (): void => {
+    if (logoVersion === '') {
+        return;
+    }
+    for (const image of Array.from(document.querySelectorAll<HTMLImageElement>('img[src*="company_logo.png"]'))) {
+        const source = image.getAttribute('src') ?? '';
+        if (source.includes('entryPoint=getImage') || source.includes('v=')) {
+            continue;
+        }
+        image.setAttribute('src', `${source}${source.includes('?') ? '&' : '?'}v=${encodeURIComponent(logoVersion)}`);
+    }
+};
 
 // The grey SuiteCRM paints its module icons with. Replaced by the module's
 // accent; the white inner detail is kept, which is what gives the icons their
@@ -600,7 +635,7 @@ const topBar = (): HTMLElement => {
     const logo = document.createElement('span');
     logo.setAttribute(`${MARK}-logo`, '');
     const image = document.createElement('img');
-    image.src = LOGO_URL;
+    image.src = logoUrl();
     image.alt = '';
     // An instance without a logo of its own should show nothing rather than
     // a broken image.
@@ -895,11 +930,14 @@ export class ExtensionModule {
     }
 
     private async apply(): Promise<void> {
-        const answer = await fetch(THEME_URL, {credentials: 'same-origin'});
+        const [answer, version] = await Promise.all([fetch(THEME_URL, {credentials: 'same-origin'}), readLogoVersion()]);
         if (!answer.ok) {
             throw new Error(`entryPoint customTheme: ${answer.status}`);
         }
         const theme = await answer.json() as Payload;
+        logoVersion = version;
+        freshLogos();
+        new MutationObserver(freshLogos).observe(document.body, {childList: true, subtree: true});
 
         // The light colours, then the user's choice: the one remembered in
         // this browser at once, the one kept in their preferences once
