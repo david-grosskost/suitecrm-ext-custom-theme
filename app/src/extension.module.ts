@@ -29,6 +29,24 @@ const LOGO_URL = 'legacy/index.php?entryPoint=getImage&themeName=suite8&imageNam
 let logoVersion = '';
 const logoUrl = (): string => logoVersion === '' ? LOGO_URL : `${LOGO_URL}&v=${encodeURIComponent(logoVersion)}`;
 
+/**
+ * SuiteCRM's own logo (login screen, its header) points at the file itself,
+ * which browsers keep too: the same version is added to its address. Watched,
+ * because Angular draws those images whenever the screen changes.
+ */
+const freshLogos = (): void => {
+    if (logoVersion === '') {
+        return;
+    }
+    for (const image of Array.from(document.querySelectorAll<HTMLImageElement>('img[src*="company_logo.png"]'))) {
+        const source = image.getAttribute('src') ?? '';
+        if (source.includes('entryPoint=getImage') || source.includes('v=')) {
+            continue;
+        }
+        image.setAttribute('src', `${source}${source.includes('?') ? '&' : '?'}v=${encodeURIComponent(logoVersion)}`);
+    }
+};
+
 // The grey SuiteCRM paints its module icons with. Replaced by the module's
 // accent; the white inner detail is kept, which is what gives the icons their
 // relief once they are coloured.
@@ -906,6 +924,8 @@ export class ExtensionModule {
         }
         const theme = await answer.json() as Payload;
         logoVersion = theme.logo ?? '';
+        freshLogos();
+        new MutationObserver(freshLogos).observe(document.body, {childList: true, subtree: true});
 
         // The light colours, then the user's choice: the one remembered in
         // this browser at once, the one kept in their preferences once

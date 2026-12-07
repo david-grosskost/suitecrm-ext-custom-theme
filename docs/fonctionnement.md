@@ -47,7 +47,8 @@ couleurs : il ne sert donc que les couleurs choisies et les accents des modules 
 de SuiteCRM, rien de l'instance ni de ses données (un module maison ne doit pas voir son nom
 exposé avant connexion). Il donne aussi la date de changement du logo du client
 (`custom/themes/default/images/company_logo.png`) : le bandeau l'ajoute à l'adresse du logo,
-pour qu'un nouveau logo s'affiche tout de suite au lieu de celui que le navigateur garde.
+pour qu'un nouveau logo s'affiche tout de suite au lieu de celui que le navigateur garde. Le
+logo que SuiteCRM affiche lui-même (écran de connexion) reçoit la même version.
 
 Le module Angular pose ensuite les variables CSS, puis recolore deux familles d'écrans :
 
