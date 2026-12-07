@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.3](https://github.com/david-grosskost/suitecrm-ext-custom-theme/compare/v0.3.2...v0.3.3) (2026-12-07)
+
+
+### Bug Fixes
+
+* show a new logo at once instead of the cached one ([#20](https://github.com/david-grosskost/suitecrm-ext-custom-theme/issues/20)) ([e74e721](https://github.com/david-grosskost/suitecrm-ext-custom-theme/commit/e74e721ca2c4c218ab73e0c74834ec4f6b975e82))
+
 ## [0.3.2](https://github.com/david-grosskost/suitecrm-ext-custom-theme/compare/v0.3.1...v0.3.2) (2026-12-02)
 
 
