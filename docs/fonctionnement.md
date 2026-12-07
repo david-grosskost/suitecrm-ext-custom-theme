@@ -45,10 +45,14 @@ Le point d'entrée `legacy/index.php?entryPoint=customTheme` sert les couleurs �
 Il est **ouvert sans connexion**, pour que l'écran de connexion soit déjà aux bonnes
 couleurs : il ne sert donc que les couleurs choisies et les accents des modules **standard**
 de SuiteCRM, rien de l'instance ni de ses données (un module maison ne doit pas voir son nom
-exposé avant connexion). Il donne aussi la date de changement du logo du client
-(`custom/themes/default/images/company_logo.png`) : le bandeau l'ajoute à l'adresse du logo,
-pour qu'un nouveau logo s'affiche tout de suite au lieu de celui que le navigateur garde. Le
-logo que SuiteCRM affiche lui-même (écran de connexion) reçoit la même version.
+exposé avant connexion).
+
+Le logo du client : à chaque chargement, le module redemande au serveur le fichier
+`custom/themes/default/images/company_logo.png` (une requête légère, le plus souvent « non
+modifié ») et ajoute sa version (`ETag`) à l'adresse du logo du bandeau et de celui que
+SuiteCRM affiche lui-même (écran de connexion) : un nouveau logo s'affiche tout de suite au
+lieu de celui que le navigateur garde. Lu côté navigateur : le scanner du Chargeur de module
+refuse toute fonction de fichier en PHP.
 
 Le module Angular pose ensuite les variables CSS, puis recolore deux familles d'écrans :
 

@@ -83,14 +83,9 @@ final class Theme
         ];
     }
 
-    /**
-     * @param array<string, mixed> $stored
-     * @param string $logo Version of the client's logo (its date of change),
-     *                     added to its address so that a new logo is shown at
-     *                     once instead of the one the browser keeps
-     */
-    public static function json(array $stored, string $logo = ''): string
+    /** @param array<string, mixed> $stored */
+    public static function json(array $stored): string
     {
-        return json_encode(self::payload($stored) + ['logo' => $logo], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+        return json_encode(self::payload($stored), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
     }
 }

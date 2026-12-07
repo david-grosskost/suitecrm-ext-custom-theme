@@ -23,9 +23,4 @@ require_once __DIR__ . '/AngularTheme.php';
 require_once __DIR__ . '/Theme.php';
 require_once __DIR__ . '/Reply.php';
 
-// The logo saved in Administration (SuiteCRM copies it here for every theme):
-// its date of change tells the page when to fetch it again.
-$logo = 'custom/themes/default/images/company_logo.png';
-$logoVersion = is_file($logo) ? (string) filemtime($logo) : '';
-
-Reply::send(Reply::text('application/json', Theme::json(ConfigTable::forSuiteCrm()->read(), $logoVersion)));
+Reply::send(Reply::text('application/json', Theme::json(ConfigTable::forSuiteCrm()->read())));

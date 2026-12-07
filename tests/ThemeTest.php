@@ -72,17 +72,6 @@ final class ThemeTest extends TestCase
         self::assertSame('#0a0b0c', $decoded['variables']['--primary']);
     }
 
-    public function testGivesTheVersionOfTheLogo(): void
-    {
-        $with = json_decode(Theme::json([], '1765140000'), true, 512, JSON_THROW_ON_ERROR);
-        $without = json_decode(Theme::json([]), true, 512, JSON_THROW_ON_ERROR);
-
-        self::assertIsArray($with);
-        self::assertIsArray($without);
-        self::assertSame('1765140000', $with['logo'], 'la date du logo change son adresse');
-        self::assertSame('', $without['logo'], 'sans logo propre, adresse inchangée');
-    }
-
     public function testGivesTheDarkModeTheSameVariablesAsTheLightOne(): void
     {
         $payload = Theme::payload([]);

@@ -22,11 +22,24 @@ import {
 const THEME_URL = 'legacy/index.php?entryPoint=customTheme';
 const ICON_URL = (module: string): string => `legacy/themes/suite8/images/${module}.svg`;
 // The client's logo, through SuiteCRM's own door: it serves the one uploaded
-// in Administration, and its default when none was. SuiteCRM lets browsers
-// keep it a long time: the version (its date of change, from the server)
-// makes a new address for a new logo.
+// in Administration, and its default when none was. Browsers keep it a long
+// time: its version makes a new address for a new logo.
 const LOGO_URL = 'legacy/index.php?entryPoint=getImage&themeName=suite8&imageName=company_logo.png';
+// The file SuiteCRM writes when a logo is saved (Administration, logo.php of
+// the core). Asked again on each load (a light request, mostly answered « not
+// modified »): its validator is the version. Read here, not on the server,
+// because the Module Loader's scanner refuses every file function in PHP.
+const LOGO_FILE = 'legacy/custom/themes/default/images/company_logo.png';
 let logoVersion = '';
+const readLogoVersion = async (): Promise<string> => {
+    try {
+        const answer = await fetch(LOGO_FILE, {method: 'HEAD', cache: 'no-cache', credentials: 'same-origin'});
+
+        return answer.ok ? (answer.headers.get('etag') ?? answer.headers.get('last-modified') ?? '') : '';
+    } catch {
+        return '';
+    }
+};
 const logoUrl = (): string => logoVersion === '' ? LOGO_URL : `${LOGO_URL}&v=${encodeURIComponent(logoVersion)}`;
 
 /**
@@ -68,7 +81,6 @@ interface Payload {
     legacy: Record<string, Swap>;
     angular: Record<string, Swap>;
     dark?: Dark;
-    logo?: string;
 }
 
 /** The dark mode's values of the same variables, from the server. */
@@ -918,12 +930,12 @@ export class ExtensionModule {
     }
 
     private async apply(): Promise<void> {
-        const answer = await fetch(THEME_URL, {credentials: 'same-origin'});
+        const [answer, version] = await Promise.all([fetch(THEME_URL, {credentials: 'same-origin'}), readLogoVersion()]);
         if (!answer.ok) {
             throw new Error(`entryPoint customTheme: ${answer.status}`);
         }
         const theme = await answer.json() as Payload;
-        logoVersion = theme.logo ?? '';
+        logoVersion = version;
         freshLogos();
         new MutationObserver(freshLogos).observe(document.body, {childList: true, subtree: true});
 
