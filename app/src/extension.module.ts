@@ -22,8 +22,12 @@ import {
 const THEME_URL = 'legacy/index.php?entryPoint=customTheme';
 const ICON_URL = (module: string): string => `legacy/themes/suite8/images/${module}.svg`;
 // The client's logo, through SuiteCRM's own door: it serves the one uploaded
-// in Administration, and its default when none was.
+// in Administration, and its default when none was. SuiteCRM lets browsers
+// keep it a long time: the version (its date of change, from the server)
+// makes a new address for a new logo.
 const LOGO_URL = 'legacy/index.php?entryPoint=getImage&themeName=suite8&imageName=company_logo.png';
+let logoVersion = '';
+const logoUrl = (): string => logoVersion === '' ? LOGO_URL : `${LOGO_URL}&v=${encodeURIComponent(logoVersion)}`;
 
 // The grey SuiteCRM paints its module icons with. Replaced by the module's
 // accent; the white inner detail is kept, which is what gives the icons their
@@ -46,6 +50,7 @@ interface Payload {
     legacy: Record<string, Swap>;
     angular: Record<string, Swap>;
     dark?: Dark;
+    logo?: string;
 }
 
 /** The dark mode's values of the same variables, from the server. */
@@ -600,7 +605,7 @@ const topBar = (): HTMLElement => {
     const logo = document.createElement('span');
     logo.setAttribute(`${MARK}-logo`, '');
     const image = document.createElement('img');
-    image.src = LOGO_URL;
+    image.src = logoUrl();
     image.alt = '';
     // An instance without a logo of its own should show nothing rather than
     // a broken image.
@@ -900,6 +905,7 @@ export class ExtensionModule {
             throw new Error(`entryPoint customTheme: ${answer.status}`);
         }
         const theme = await answer.json() as Payload;
+        logoVersion = theme.logo ?? '';
 
         // The light colours, then the user's choice: the one remembered in
         // this browser at once, the one kept in their preferences once
