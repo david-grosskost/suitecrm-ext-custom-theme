@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.4](https://github.com/david-grosskost/suitecrm-ext-custom-theme/compare/v0.3.3...v0.3.4) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** update suitecrm-devkit to 0.39 ([#25](https://github.com/david-grosskost/suitecrm-ext-custom-theme/issues/25)) ([73a1e91](https://github.com/david-grosskost/suitecrm-ext-custom-theme/commit/73a1e918296f5d8d479612af254cd4913df48389))
+
 ## [0.3.3](https://github.com/david-grosskost/suitecrm-ext-custom-theme/compare/v0.3.2...v0.3.3) (2026-12-07)
 
 
