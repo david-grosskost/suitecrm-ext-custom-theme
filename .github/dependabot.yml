@@ -1,6 +1,11 @@
 # Opens a pull request when a new version of suitecrm-devkit is released, every
-# week: composer.json and the workflows move together, in one pull request
-# (multi-ecosystem group), since they must name the same devkit version.
+# week: one for composer.json, one for the workflows (a group each). Merge
+# both, in any order: they must end up naming the same devkit version. They
+# touch different files, so they never conflict.
+# One group per ecosystem, not a multi-ecosystem group: it was meant to move
+# both in one pull request, but it also opened pull requests with one half
+# only, or left stuck in a rebase, that had to be closed and redone by hand.
+# In the workflows' group, ci.yml and release.yml still move together.
 # Prefix "build": the devkit is a development tool, no release of the
 # extension on its own.
 # No cooldown for the devkit: by default, Dependabot waits 3 days after a
@@ -9,24 +14,31 @@
 # devkit is our own: no reason to wait.
 version: 2
 
-multi-ecosystem-groups:
-  devkit:
+updates:
+  - package-ecosystem: composer
+    directory: /
     schedule:
       interval: weekly
     commit-message:
       prefix: build
-
-updates:
-  - package-ecosystem: composer
-    directory: /
-    patterns: ["david-grosskost/suitecrm-devkit"]
-    multi-ecosystem-group: devkit
+    allow:
+      - dependency-name: "david-grosskost/suitecrm-devkit"
+    groups:
+      devkit:
+        patterns: ["david-grosskost/suitecrm-devkit"]
     cooldown:
       exclude: ["david-grosskost/suitecrm-devkit*"]
 
   - package-ecosystem: github-actions
     directory: /
-    patterns: ["david-grosskost/suitecrm-devkit*"]
-    multi-ecosystem-group: devkit
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+    allow:
+      - dependency-name: "david-grosskost/suitecrm-devkit*"
+    groups:
+      devkit:
+        patterns: ["david-grosskost/suitecrm-devkit*"]
     cooldown:
       exclude: ["david-grosskost/suitecrm-devkit*"]
