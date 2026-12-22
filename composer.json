@@ -7,7 +7,7 @@
         "php": ">=8.4"
     },
     "require-dev": {
-        "david-grosskost/suitecrm-devkit": "^0.39"
+        "david-grosskost/suitecrm-devkit": "^0.44"
     },
     "autoload-dev": {
         "psr-4": {
