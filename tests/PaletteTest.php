@@ -6,6 +6,8 @@ namespace SuiteCrmExt\CustomTheme\Tests;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use SuiteCrmExt\CustomTheme\Colour;
+use SuiteCrmExt\CustomTheme\DarkPalette;
 use SuiteCrmExt\CustomTheme\Palette;
 
 #[CoversClass(Palette::class)]
@@ -71,6 +73,20 @@ final class PaletteTest extends TestCase
         foreach ($variables as $name => $value) {
             self::assertStringStartsWith('--', $name);
             self::assertTrue(Palette::isColour($value), $name . ' doit être une couleur');
+        }
+    }
+
+    public function testGivesThePhoneBarATextThatReadsOnItInBothModes(): void
+    {
+        foreach (['#0369a0', '#ffd400', '#ffffff', '#111111', '#e4572e'] as $header) {
+            foreach ([['header_from' => $header], DarkPalette::settings(['header_from' => $header])] as $settings) {
+                $variables = Palette::variables($settings);
+                self::assertGreaterThanOrEqual(
+                    4.5,
+                    Colour::contrast($variables['--st-header-text'], $variables['--st-header-from']),
+                    $header,
+                );
+            }
         }
     }
 }

@@ -113,6 +113,15 @@ final class Colour
         return $colour;
     }
 
+    /**
+     * The text that reads on a background: white as long as it can, black
+     * otherwise. One of the two always reaches 4.5, whatever the background.
+     */
+    public static function textOn(string $background): string
+    {
+        return self::contrast('#ffffff', $background) >= 4.5 ? '#ffffff' : '#000000';
+    }
+
     /** @return array{float, float, float} red, green, blue, 0-1 */
     private static function channels(string $hex): array
     {

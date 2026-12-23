@@ -60,4 +60,18 @@ final class ColourTest extends TestCase
     {
         self::assertSame('#f08377', Colour::lightenedAgainst('#F08377', '#151c23', 3.0));
     }
+
+    public function testWritesInWhiteOrBlackAndAlwaysReadably(): void
+    {
+        self::assertSame('#ffffff', Colour::textOn('#0369a0'));
+        self::assertSame('#000000', Colour::textOn('#ffd400'));
+        foreach (range(0, 255, 15) as $red) {
+            foreach (range(0, 255, 15) as $green) {
+                foreach (range(0, 255, 15) as $blue) {
+                    $background = sprintf('#%02x%02x%02x', $red, $green, $blue);
+                    self::assertGreaterThanOrEqual(4.5, Colour::contrast(Colour::textOn($background), $background), $background);
+                }
+            }
+        }
+    }
 }
