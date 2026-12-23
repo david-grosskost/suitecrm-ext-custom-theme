@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.6](https://github.com/david-grosskost/suitecrm-ext-custom-theme/compare/v0.3.5...v0.3.6) (2026-12-23)
+
+
+### Bug Fixes
+
+* draw the automatic mode as a half circle ([#34](https://github.com/david-grosskost/suitecrm-ext-custom-theme/issues/34)) ([5e0be94](https://github.com/david-grosskost/suitecrm-ext-custom-theme/commit/5e0be941168ebe3417f5a86a5955e07b35b21653))
+
 ## [0.3.5](https://github.com/david-grosskost/suitecrm-ext-custom-theme/compare/v0.3.4...v0.3.5) (2026-12-23)
 
 
