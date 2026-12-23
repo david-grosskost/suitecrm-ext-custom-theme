@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.5](https://github.com/david-grosskost/suitecrm-ext-custom-theme/compare/v0.3.4...v0.3.5) (2026-12-23)
+
+
+### Bug Fixes
+
+* make the theme usable on a phone ([#32](https://github.com/david-grosskost/suitecrm-ext-custom-theme/issues/32)) ([71b6a9c](https://github.com/david-grosskost/suitecrm-ext-custom-theme/commit/71b6a9ca7bd09c0bcacfd6b126f417e3d38dd72d))
+
 ## [0.3.4](https://github.com/david-grosskost/suitecrm-ext-custom-theme/compare/v0.3.3...v0.3.4) (2026-12-16)
 
 
