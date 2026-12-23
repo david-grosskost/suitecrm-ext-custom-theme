@@ -40,14 +40,18 @@ make package@build && make package@scan
 2. Vérifier le rail (ouverture, épingle, sous-menus, y compris le second niveau du sous-menu
    d'Administration), puis changer les couleurs dans **Thème du client** et vérifier une
    liste, une fiche, le tableau de bord et Studio.
-3. Dans suitecrm-core : `make test@regression`.
+3. Réduire la fenêtre sous 769 px, ou prendre un téléphone : la barre mobile de SuiteCRM doit
+   apparaître aux couleurs du client, sans colonne vide, et le rail revenir en élargissant.
+4. Dans suitecrm-core : `make test@regression`.
 
 ## Nouvelle version de SuiteCRM
 
 1. Recompiler le module contre la nouvelle version (`make front@build`).
 2. Vérifier le rail sur tous les écrans : c'est la partie fragile (voir
    [Fonctionnement](fonctionnement.md#points-dattention)).
-3. Vérifier que les couleurs remplacées (`AngularTheme::COLOURS`, `LegacyTheme`) sont
+3. Vérifier que SuiteCRM passe toujours à sa barre mobile à 768 px (`WIDE`), et que cette barre
+   s'appelle toujours `ul.mobilenavbar` (`PHONE_BAR`).
+4. Vérifier que les couleurs remplacées (`AngularTheme::COLOURS`, `LegacyTheme`) sont
    toujours celles de SuiteCRM.
 
 ## Publier une version

@@ -19,6 +19,22 @@ Le rail s'appuie sur la mise en page de SuiteCRM. Recompiler le module contre la
 version (`make front@build`), puis reprendre les sélecteurs qui ne correspondent plus (voir
 [Développement](developpement.md#nouvelle-version-de-suitecrm)).
 
+## Sur téléphone, une colonne vide à gauche ou deux barres l'une sur l'autre
+
+Le thème et SuiteCRM ne changent plus de mise en page à la même largeur. Relire celle de
+SuiteCRM (`onResize` dans `base-navbar.component.ts`) et la reporter dans `WIDE`
+(`app/src/extension.module.ts`).
+
+## Sur téléphone, les couleurs n'arrivent qu'après une vingtaine de secondes
+
+Le thème n'a pas reconnu la barre mobile et a attendu le menu jusqu'au bout. SuiteCRM a sans
+doute renommé cette barre : corriger `PHONE_BAR` (`app/src/extension.module.ts`).
+
+## Un bouton avec un avion en papier et un nombre, en bas à droite
+
+Ce n'est pas le thème : SuiteCRM 8.10 montre ainsi les brouillons d'e-mails de l'utilisateur,
+et leur nombre. Il disparaît quand il n'y a plus de brouillon.
+
 ## Un écran garde les couleurs de SuiteCRM
 
 La recoloration remplace des couleurs précises de la feuille de style de SuiteCRM. Une couleur

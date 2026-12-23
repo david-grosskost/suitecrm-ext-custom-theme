@@ -32,6 +32,26 @@ Studio, Chargeur de module), et les pages d'administration des autres extensions
 couleurs qui ont un sens (rouge d'une erreur, vert d'un succès, couleurs du client) gardent
 leur valeur ; le texte blanc des boutons reste blanc.
 
+## Sur un téléphone
+
+À 768 px de large et moins (un téléphone tenu droit, une petite tablette), le rail et le
+bandeau s'effacent : la barre et le menu mobiles de SuiteCRM prennent leur place, aux
+couleurs du client.
+
+| Pour… | Toucher |
+|---|---|
+| changer de module | les trois lignes en haut à gauche |
+| ouvrir le sous-menu du module affiché (créer, importer, dernières consultations) | son nom, à côté des trois lignes |
+| créer une fiche | **+** |
+| chercher | la loupe |
+| passer en clair, en sombre ou « comme l'appareil » | le bonhomme en haut à droite, puis **Affichage** |
+| aller dans l'administration, se déconnecter | le même menu |
+
+**Téléphone couché ou grande tablette** : le rail revient. Toucher une icône mène au module ;
+toucher ses trois points ouvre son sous-menu, et toucher un groupe de l'administration le
+déplie. Un rail épinglé sur ordinateur ne décale rien sur un petit écran, et se retrouve
+épinglé dès que la place revient, sans recharger.
+
 ## Réglages
 
 **Administration → Thème du client → Couleurs du thème**, réservé aux administrateurs :
@@ -39,7 +59,7 @@ leur valeur ; le texte blanc des boutons reste blanc.
 | Réglage | Par défaut | Ce qu'il colore |
 |---|---|---|
 | Couleur principale | `#0284c5` | le texte, les icônes et les barres que SuiteCRM met en avant |
-| Bandeau : début du dégradé | `#0369a0` | l'en-tête, et les barres des écrans |
+| Bandeau : début du dégradé | `#0369a0` | l'en-tête, les barres des écrans, et la barre et le menu sur téléphone |
 | Bandeau : fin du dégradé | `#3abff8` | l'en-tête |
 | Fond des écrans | `#f1f5f9` | le fond sur lequel les écrans s'affichent |
 | Fond du menu | `#ffffff` | le rail |
@@ -65,6 +85,8 @@ Aucune : les couleurs par défaut s'appliquent tant qu'aucune n'a été choisie.
 
 ## Limites
 
+- Sur téléphone, le menu des modules est celui de SuiteCRM : il ne montre pas les sous-menus.
+  Aller dans le module, puis toucher son nom dans la barre.
 - L'extension n'apparaît pas dans **Administration → Paramétrages des thèmes** : n'y figurent
   que les thèmes historiques de SuiteCRM, et en être un ferait perdre l'habillage des fiches
   de SuiteCRM 8. Elle se règle dans **Thème du client**.
