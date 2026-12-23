@@ -9,7 +9,7 @@
 | `config/services/navigation-tab-limits.yaml` | lève le plafond de modules affichés, côté SuiteCRM 8 |
 | `app/src/dark.ts` | le mode sombre côté navigateur : la règle des gris, le choix de l'utilisateur, le bouton |
 | `legacy/include/custom-theme/Palette.php` | les couleurs : celles choisies, leurs valeurs par défaut, l'accent de chaque module |
-| `legacy/include/custom-theme/DarkPalette.php`, `Colour.php` | les couleurs du mode sombre : celles choisies, ou calculées depuis le mode clair ; luminance et contraste |
+| `legacy/include/custom-theme/DarkPalette.php`, `Colour.php` | les couleurs du mode sombre : celles choisies, ou calculées depuis le mode clair ; luminance, contraste et couleur de texte lisible |
 | `legacy/include/custom-theme/Scheme.php`, `ServeScheme.php` | le choix clair, sombre ou « comme l'ordinateur » de l'utilisateur, dans ses préférences |
 | `legacy/include/custom-theme/Theme.php` | ce que l'interface reçoit : variables CSS, accents, recolorations |
 | `legacy/include/custom-theme/AngularTheme.php` | les couleurs des écrans de SuiteCRM 8 et ce qui les remplace |
@@ -34,10 +34,34 @@ Le rail est écrit contre les **composants nommés** de SuiteCRM (`scrm-navbar-u
 `scrm-menu-items-list`, `scrm-menu-item`), pas contre des classes générées : c'est ce qui lui
 donne une chance de survivre aux montées de version.
 
+Le thème attend que le menu soit dessiné, rail ou barre mobile, avant de poser la mise en page
+et de recolorer les écrans historiques.
+
 **Tous les modules** : SuiteCRM plafonne le menu par `default_max_tabs` (côté historique) et
 `themes.navigation_tab_limits` (côté SuiteCRM 8). L'extension lève le premier à
 l'installation (`database/install.php`) et le second par `config/services/`, que SuiteCRM
 importe de lui-même ; la copie repliée dans « Options », devenue un doublon, est masquée.
+
+## Les petits écrans
+
+SuiteCRM 8 remplace son menu par une barre mobile à **768 px et moins** (`onResize` de son
+composant `base-navbar`, relevé en 8.10.2). Le thème s'efface à la même largeur (`WIDE` dans
+`extension.module.ts`) : toute la mise en page du rail est dans une règle `@media`, et ce qui
+reste ne touche qu'aux couleurs de la barre mobile (`phoneLayout`).
+
+- **Passer d'une largeur à l'autre** (téléphone tourné, fenêtre redimensionnée) : SuiteCRM
+  détruit son menu et en dessine un autre. Le bandeau, qui avait emprunté des éléments à
+  l'ancien, est retiré, puis refait avec ceux du nouveau.
+- **La couleur du texte** de la barre mobile (`--st-header-text`) est calculée par
+  `Colour::textOn` : blanc si le contraste avec le début du dégradé atteint 4,5, noir sinon.
+  L'un des deux y arrive toujours. Le fond est uni : l'autre bout du dégradé est souvent trop
+  clair pour porter un texte.
+- **Le choix clair ou sombre** est une entrée du menu de l'utilisateur, faute de place dans la
+  barre.
+- **Au doigt, sur un écran large** (tablette, téléphone couché), rien ne dépend du survol :
+  les trois points restent visibles, un toucher ouvre le sous-menu, un autre déplie un groupe.
+  SuiteCRM, lui, ouvre son sous-menu quand on touche un module : le thème lui cache ce toucher
+  pour que l'icône mène au module.
 
 ## Les couleurs
 

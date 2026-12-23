@@ -464,6 +464,13 @@ export const SCHEME_WORDS: Record<Scheme, string> = {
     auto: 'Comme l’ordinateur (cliquer : mode clair)',
 };
 
+/** The same choice as an entry of a menu, where nothing can be hovered. */
+export const SCHEME_NAMES: Record<Scheme, string> = {
+    light: 'Affichage : clair',
+    dark: 'Affichage : sombre',
+    auto: 'Affichage : comme l’appareil',
+};
+
 /** Its icon: a sun, a moon, half of each. */
 export const SCHEME_ICONS: Record<Scheme, string> = {
     light: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>',

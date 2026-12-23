@@ -114,6 +114,8 @@ final class Palette
             '--primary-color' => $settings['primary'],
             '--primary-500' => $settings['primary'],
             '--st-header-from' => $settings['header_from'],
+            // What is written on the bar and the menu of a phone.
+            '--st-header-text' => Colour::textOn($settings['header_from']),
             '--st-header-to' => $settings['header_to'],
             '--st-surface' => $settings['surface'],
             '--st-rail' => $settings['rail'],

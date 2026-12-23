@@ -2,18 +2,21 @@ import {NgModule} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {
     darkBlock, darkVariables, fetchScheme, isDark, markDocument, nextScheme, onSystemChange,
-    readScheme, saveScheme, Scheme, SCHEME_ATTRIBUTE, SCHEME_ICONS, SCHEME_WORDS, Tint, tintOf,
+    readScheme, saveScheme, Scheme, SCHEME_ATTRIBUTE, SCHEME_ICONS, SCHEME_NAMES, SCHEME_WORDS, Tint, tintOf,
 } from './dark';
 
 // custom-theme: loaded by SuiteCRM 8 when the interface starts (module
 // federation, declared by config/extension.php). It changes the frame around
 // SuiteCRM's screens, never the screens themselves:
 // - the horizontal menu bar becomes a vertical rail of icons on the left,
-//   which opens on hover and lies over the content;
+//   which opens on a click and lies over the content;
 // - each module gets the icon SuiteCRM already ships
 //   (themes/suite8/images/<Module>.svg), tinted with its own accent;
 // - the colours chosen in Administration are written as CSS variables, which
 //   is all SuiteCRM 8 needs to be re-tinted.
+//
+// All of that on a wide screen only. On a phone SuiteCRM draws a bar and a menu
+// of its own, made for it: they stay, and only take the client's colours.
 //
 // Everything comes from one legacy entry point, open without login so the
 // login screen is themed too. It serves only colours: nothing of the data,
@@ -69,6 +72,17 @@ const STYLE_ID = 'custom-theme-style';
 const ICON_STYLE_ID = 'custom-theme-icons';
 const MARK = 'data-custom-theme';
 
+/**
+ * Where the rail and the bar have room. SuiteCRM switches to its mobile bar at
+ * 768 pixels and below (onResize of its base-navbar component, 8.10.2): the
+ * theme steps back at the very same width, or the two would overlap.
+ */
+const WIDE = '(min-width: 769px)';
+const wide = (): boolean => window.matchMedia(WIDE).matches;
+
+/** SuiteCRM's own bar on a narrow screen. */
+const PHONE_BAR = 'ul.mobilenavbar';
+
 interface Rail {
     width: number;
     open: number;
@@ -97,6 +111,7 @@ let shown: Scheme = readScheme();
 let variables: {light: Record<string, string>; dark: Record<string, string>} = {light: {}, dark: {}};
 
 const SCHEME_BUTTON = `[${MARK}-scheme]`;
+const SCHEME_ENTRY = `[${MARK}-scheme-entry]`;
 
 /**
  * Shows a choice: marks the page and every frame, and sets the colours the
@@ -126,6 +141,16 @@ const showScheme = (scheme: Scheme): void => {
         button.title = SCHEME_WORDS[scheme];
         button.setAttribute('aria-label', SCHEME_WORDS[scheme]);
     }
+    const entry = document.querySelector<HTMLElement>(SCHEME_ENTRY);
+    if (entry !== null) {
+        entry.innerHTML = `${SCHEME_ICONS[scheme]}<span>${SCHEME_NAMES[scheme]}</span>`;
+    }
+};
+
+const turnScheme = (): void => {
+    const next = nextScheme(shown);
+    showScheme(next);
+    void saveScheme(next);
 };
 
 /** The button of the top bar that goes round light, dark, as the computer. */
@@ -133,13 +158,33 @@ const schemeButton = (): HTMLElement => {
     const button = document.createElement('button');
     button.type = 'button';
     button.setAttribute(`${MARK}-scheme`, '');
-    button.addEventListener('click', () => {
-        const next = nextScheme(shown);
-        showScheme(next);
-        void saveScheme(next);
-    });
+    button.addEventListener('click', turnScheme);
 
     return button;
+};
+
+/**
+ * The same choice on a phone, where the bar has no room for one more button:
+ * an entry of the user's menu, above the logout. Angular draws that menu
+ * again when it wants, so the entry is put back when missing.
+ */
+const schemeEntry = (): void => {
+    const menu = document.querySelector(`${PHONE_BAR} .global-links-dropdown`);
+    if (menu === null || menu.querySelector(SCHEME_ENTRY) !== null) {
+        return;
+    }
+    const entry = document.createElement('button');
+    entry.type = 'button';
+    entry.className = 'dropdown-item';
+    entry.setAttribute(`${MARK}-scheme-entry`, '');
+    // The menu closes on a click it hears of. It stays open here: the entry
+    // says the choice just made.
+    for (const kind of ['mousedown', 'mouseup', 'click']) {
+        entry.addEventListener(kind, event => event.stopPropagation());
+    }
+    entry.addEventListener('click', turnScheme);
+    menu.insertBefore(entry, menu.querySelector(':scope > scrm-logout-ui'));
+    showScheme(shown);
 };
 
 /**
@@ -243,7 +288,9 @@ const layout = (rail: Rail): string => `
   --ct-rail-open: ${rail.open}px;
   --ct-bar: ${rail.width}px;
 }
+body { background: var(--st-surface, #f1f5f9); }
 
+@media ${WIDE} {
 /* The bar leaves the flow and stands against the left edge. !important all
    the way: SuiteCRM's own rules are more specific than ours. */
 nav.navbar {
@@ -425,7 +472,8 @@ nav.navbar li.top-nav .dropdown-menu[${MARK}-open] { display: block !important; 
    them could not be opened at all. A group opens its own on hover, beside
    it rather than over it, as SuiteCRM does in its horizontal bar. */
 nav.navbar li.top-nav li.dropdown-submenu:hover .dropdown-menu,
-nav.navbar li.top-nav li.dropdown-submenu:focus-within .dropdown-menu {
+nav.navbar li.top-nav li.dropdown-submenu:focus-within .dropdown-menu,
+nav.navbar li.top-nav li.dropdown-submenu[${MARK}-unfolded] .dropdown-menu {
   display: flex !important; flex-direction: column !important;
   position: absolute !important; top: 0 !important; left: 100% !important;
 }
@@ -589,7 +637,70 @@ app-root { display: block; padding-left: var(--ct-rail); padding-top: var(--ct-b
    there. The bandeau holds that room now, so the title of a screen no longer
    needs another forty-eight pixels above it. */
 app-root .list-view, app-root .record-view, app-root iframe { padding-top: 8px !important; }
-body { background: var(--st-surface, #f1f5f9); }
+}
+
+/* A wide screen without a pointer: a tablet, a phone lying down. Nothing
+   shows on hover there, so the dots are always seen, with room for a finger;
+   the submenu scrolls when it is taller than the screen, and its groups
+   unfold in place rather than beside it. */
+@media ${WIDE} and (hover: none) {
+nav.navbar [${MARK}-more],
+html:not([${MARK}-pinned]) nav.navbar [${MARK}-more] { width: 22px; opacity: .7; }
+html[${MARK}-pinned] nav.navbar [${MARK}-more] { right: 0; width: 48px; opacity: .7; }
+nav.navbar li.top-nav .dropdown-menu[${MARK}-open] {
+  max-height: calc(100vh - var(--ct-bar) - 12px); overflow-y: auto; overscroll-behavior: contain;
+}
+nav.navbar li.top-nav li.dropdown-submenu .dropdown-menu { display: none !important; }
+nav.navbar li.top-nav li.dropdown-submenu[${MARK}-unfolded] .dropdown-menu {
+  display: flex !important; position: static !important; width: auto !important;
+  max-height: none !important; border: 0; box-shadow: none; padding-left: 12px;
+}
+}
+`;
+
+/**
+ * A narrow screen: SuiteCRM's own bar and menu, in the client's colours. Flat
+ * rather than the header's gradient, whose light end cannot carry a text: the
+ * server gives the colour that reads on it (Palette, --st-header-text).
+ */
+const phoneLayout = (): string => `
+@media not all and ${WIDE} {
+[${MARK}-bar], [${MARK}-tip] { display: none !important; }
+${PHONE_BAR}, .p-sidebar, .p-sidebar .p-sidebar-header, .p-sidebar .sidebar-container {
+  background: var(--st-header-from, #0369a0) !important; color: var(--st-header-text, #fff) !important;
+}
+/* The submenu of the module on screen hangs from the bar and is written for a
+   dark panel, unlike the other menus of the bar. */
+${PHONE_BAR} .mobile-navbar-active-module .dropdown-menu, ${PHONE_BAR} .mobile-navbar-active-module .submenu {
+  background: var(--st-header-from, #0369a0) !important;
+}
+${PHONE_BAR} .mobile-navbar-active-module .dropdown-menu a, ${PHONE_BAR} .mobile-navbar-active-module .dropdown-menu a *,
+${PHONE_BAR} a:not(.dropdown-menu *), ${PHONE_BAR} a:not(.dropdown-menu *) *, .sidebar-container li, .sidebar-container li a { color: var(--st-header-text, #fff) !important; }
+${PHONE_BAR} .mobile-navbar-active-module .dropdown-menu svg, ${PHONE_BAR} .mobile-navbar-active-module .dropdown-menu svg *,
+${PHONE_BAR} svg:not(.dropdown-menu *), ${PHONE_BAR} svg:not(.dropdown-menu *) *,
+.p-sidebar .sidebar-container .mobile-menu-items li svg, .p-sidebar .sidebar-container .mobile-menu-items li svg * { fill: var(--st-header-text, #fff) !important; }
+${PHONE_BAR} .navbar-toggler svg path, .p-sidebar-header .navbar-toggler svg path { stroke: var(--st-header-text, #fff) !important; }
+${PHONE_BAR} a.dropdown-toggle::after { border-top-color: var(--st-header-text, #fff) !important; }
+/* SuiteCRM greys what is touched or open: its grey is not the client's. */
+${PHONE_BAR} .dropdown.show, ${PHONE_BAR} .top-nav, ${PHONE_BAR} .top-nav a,
+${PHONE_BAR} .navbar-toggler, .p-sidebar-header .navbar-toggler,
+${PHONE_BAR} .global-links, ${PHONE_BAR} .global-link-item, ${PHONE_BAR} .primary-global-link { background: none !important; }
+${PHONE_BAR} .search-bar .input-group, .p-sidebar-header .search-bar .input-group { background: var(--st-surface, #f1f5f9) !important; }
+${PHONE_BAR} .search-bar .input-group *, .p-sidebar-header .search-bar .input-group * {
+  background: none !important; color: #1d283a !important; fill: #1d283a !important;
+}
+${PHONE_BAR} .search-bar input::placeholder, .p-sidebar-header .search-bar input::placeholder { color: #475569 !important; opacity: 1; }
+.sidebar-container li { border-top-color: rgba(127, 127, 127, .4) !important; }
+/* The titles of the menus take the client's main colour, which is not chosen
+   to be read on white. */
+html:not([${SCHEME_ATTRIBUTE}="dark"]) ${PHONE_BAR} .dropdown-menu .new-list-item-header *,
+html:not([${SCHEME_ATTRIBUTE}="dark"]) ${PHONE_BAR} .dropdown-menu .global-user-name { color: #1d283a !important; }
+[${MARK}-scheme-entry] { display: flex !important; align-items: center; gap: 8px; min-height: 40px; letter-spacing: normal; }
+${PHONE_BAR} [${MARK}-scheme-entry] svg { flex: none; margin: 0; }
+${PHONE_BAR} [${MARK}-scheme-entry] svg path { fill: currentColor !important; }
+${DARK} ${PHONE_BAR} .search-bar .input-group *, ${DARK} .p-sidebar-header .search-bar .input-group * { color: #e2e8f0 !important; fill: #e2e8f0 !important; }
+${DARK} ${PHONE_BAR} .search-bar input::placeholder, ${DARK} .p-sidebar-header .search-bar input::placeholder { color: #cbd5e1 !important; }
+}
 `;
 
 /** The icons already fetched, so a menu of fifteen modules asks once each. */
@@ -653,13 +764,35 @@ const topBar = (): HTMLElement => {
     return bar;
 };
 
+/** The navbar the controls of the bar were taken from. */
+let filledFrom: Element | null = null;
+
 /**
  * Puts the controls that are not modules into the bar. Angular redraws the
  * navbar as the menu changes, so a moved control can come back where it was:
  * when any of them has strayed, all are set down again, in order.
+ *
+ * On a narrow screen there is no bar. Angular throws its navbar away there
+ * (a phone turned, a window made smaller) and draws another one when the room
+ * comes back: the controls of the old one no longer answer, and must go.
  */
-const fillBar = (): void => {
+const fillBar = (navbar: Element | null): void => {
+    if (!wide()) {
+        document.querySelector(`[${MARK}-bar]`)?.remove();
+        filledFrom = null;
+
+        return;
+    }
+
     const bar = topBar();
+    if (navbar !== null && navbar !== filledFrom) {
+        for (const old of Array.from(bar.children)) {
+            if (![`[${MARK}-logo]`, `[${MARK}-gap]`, SCHEME_BUTTON].some(ours => old.matches(ours))) {
+                old.remove();
+            }
+        }
+        filledFrom = navbar;
+    }
     const strayed = BAR_PARTS.some(selector => {
         const part = document.querySelector(selector);
 
@@ -687,22 +820,101 @@ const fillBar = (): void => {
  * the entries as the menu changes, and a listener set on an entry goes with
  * it.
  */
-const followThePointer = (rail: HTMLElement): void => {
-    if (rail.hasAttribute(`${MARK}-follows`)) {
+let following = false;
+const followThePointer = (): void => {
+    if (following) {
         return;
     }
-    rail.setAttribute(`${MARK}-follows`, '');
+    following = true;
 
+    let finger = false;
     let closing = 0;
     const closeAll = (): void => {
-        for (const open of Array.from(document.querySelectorAll(`[${MARK}-open]`))) {
-            open.removeAttribute(`${MARK}-open`);
+        for (const mark of [`${MARK}-open`, `${MARK}-unfolded`]) {
+            for (const open of Array.from(document.querySelectorAll(`[${mark}]`))) {
+                open.removeAttribute(mark);
+            }
         }
     };
+    const openFrom = (dots: Element): void => {
+        const entry = dots.closest('li.top-nav');
+        const link = entry?.querySelector<HTMLElement>(`[${MARK}-item]`);
+        const submenu = entry?.querySelector<HTMLElement>('.dropdown-menu');
+        if (!link || !submenu) {
+            return;
+        }
+
+        closeAll();
+        submenu.setAttribute(`${MARK}-open`, '');
+        const box = link.getBoundingClientRect();
+        // Against the bottom of the window the submenu rises rather than
+        // running off the screen.
+        const highest = finger ? (document.querySelector(`[${MARK}-bar]`)?.clientHeight ?? 0) + 4 : 0;
+        const top = Math.min(box.top, Math.max(highest, window.innerHeight - submenu.offsetHeight - 8));
+        submenu.style.top = `${top}px`;
+        // Taller than the screen of a phone lying down, it scrolls.
+        submenu.style.maxHeight = finger ? `${window.innerHeight - top - 8}px` : '';
+    };
+
+    // A finger has no hover: the browser makes up a mouseover on each tap,
+    // which must open nothing by itself. The taps have their own rules below.
+    for (const kind of ['pointerover', 'pointerdown'] as const) {
+        document.addEventListener(kind, event => {
+            finger = event.pointerType !== 'mouse';
+        }, {capture: true, passive: true});
+    }
+    document.addEventListener('click', event => {
+        const on = event.target;
+        if (!finger || !(on instanceof Element) || !wide()) {
+            return;
+        }
+        const taken = (): void => {
+            event.preventDefault();
+            event.stopPropagation();
+        };
+
+        const dots = on.closest(`[${MARK}-more]`);
+        if (dots !== null) {
+            taken();
+            if (dots.closest('li.top-nav')?.querySelector(`.dropdown-menu[${MARK}-open]`)) {
+                closeAll();
+            } else {
+                openFrom(dots);
+            }
+
+            return;
+        }
+
+        // A group of a submenu unfolds: its name leads nowhere.
+        const link = on.closest('nav.navbar li.top-nav .dropdown-menu a');
+        const group = link?.closest('li.dropdown-submenu') ?? null;
+        if (link && group !== null && link.closest('.dropdown-menu') !== group.querySelector('.dropdown-menu')) {
+            taken();
+            const unfolded = group.hasAttribute(`${MARK}-unfolded`);
+            for (const other of Array.from(document.querySelectorAll(`[${MARK}-unfolded]`))) {
+                other.removeAttribute(`${MARK}-unfolded`);
+            }
+            group.toggleAttribute(`${MARK}-unfolded`, !unfolded);
+
+            return;
+        }
+
+        closeAll();
+    }, {capture: true});
+    // SuiteCRM opens the submenu of a module that is touched, instead of the
+    // module. Here the dots do that: not told of the touch, it takes the click
+    // that follows for one of the mouse, and goes to the module.
+    for (const kind of ['touchstart', 'touchend'] as const) {
+        document.addEventListener(kind, event => {
+            if (wide() && event.target instanceof Element && event.target.closest('nav.navbar a.top-nav-link') !== null) {
+                event.stopPropagation();
+            }
+        }, {capture: true, passive: true});
+    }
 
     document.addEventListener('mouseover', event => {
         const over = event.target;
-        if (!(over instanceof Element)) {
+        if (finger || !(over instanceof Element)) {
             return;
         }
 
@@ -743,20 +955,7 @@ const followThePointer = (rail: HTMLElement): void => {
         }
 
         window.clearTimeout(closing);
-        const entry = dots.closest('li.top-nav');
-        const link = entry?.querySelector<HTMLElement>(`[${MARK}-item]`);
-        const submenu = entry?.querySelector<HTMLElement>('.dropdown-menu');
-        if (!link || !submenu) {
-            return;
-        }
-
-        closeAll();
-        submenu.setAttribute(`${MARK}-open`, '');
-        const box = link.getBoundingClientRect();
-        // Against the bottom of the window the submenu rises rather than
-        // running off the screen.
-        const top = Math.min(box.top, Math.max(0, window.innerHeight - submenu.offsetHeight - 8));
-        submenu.style.top = `${top}px`;
+        openFrom(dots);
     });
 };
 
@@ -797,7 +996,8 @@ const PATIENCE = 20_000;
 const loginShowing = (): boolean => document.querySelector('scrm-login-ui, #login-form, form[name=login]') !== null;
 
 /**
- * Waits for SuiteCRM to have drawn its menu. On the login screen it waits
+ * Waits for SuiteCRM to have drawn its menu: the entries of its navbar, or on a
+ * narrow screen its mobile bar, which has none of them. On the login screen it waits
  * however long the person takes. Once they are through it, it waits PATIENCE
  * at most, then stops.
  *
@@ -809,7 +1009,7 @@ const loginShowing = (): boolean => document.querySelector('scrm-login-ui, #logi
  */
 const menuDrawn = async (): Promise<boolean> => {
     let waited = 0;
-    while (document.querySelector('nav.navbar li.top-nav a.top-nav-link') === null) {
+    while (document.querySelector(`nav.navbar li.top-nav a.top-nav-link, ${PHONE_BAR}`) === null) {
         if (!loginShowing()) {
             if (waited >= PATIENCE) {
                 return false;
@@ -973,7 +1173,7 @@ export class ExtensionModule {
             keptChoice();
         }
 
-        styleSheet().textContent = layout(theme.rail ?? {width: 56, open: 240}) + darkLayout();
+        styleSheet().textContent = layout(theme.rail ?? {width: 56, open: 240}) + phoneLayout() + darkLayout();
         applyPin(readPin());
 
         // The screens SuiteCRM draws itself come in an iframe, which the
@@ -1014,17 +1214,19 @@ export class ExtensionModule {
 
         later();
         new MutationObserver(later).observe(document.body, {childList: true, subtree: true});
+        // A phone turned or a window resized goes from one layout to the other.
+        window.matchMedia(WIDE).addEventListener('change', later);
     }
 
     private async decorate(accents: Record<string, string>, painted: string[]): Promise<void> {
         // The modules sit in li.top-nav, Home in the separate component next
         // to them. The link to dress is the one at the top of the entry, not
         // those of the submenu underneath.
-        fillBar();
-
         const bar = document.querySelector<HTMLElement>('nav.navbar');
+        fillBar(bar);
+        schemeEntry();
         if (bar) {
-            followThePointer(bar);
+            followThePointer();
         }
         if (bar && !bar.querySelector(`[${MARK}-pin]`)) {
             bar.prepend(pinButton());
