@@ -599,6 +599,9 @@ nav.navbar scrm-menu-items-list { display: none !important; }
 
 [${MARK}-bar] a, [${MARK}-bar] button, [${MARK}-bar] .action-link { color: #fff !important; }
 [${MARK}-bar] svg, [${MARK}-bar] svg * { fill: currentColor; }
+/* The half circle of « auto » is an outline and a filled half: its outline
+   stays empty, or the whole comes out as a solid dot. */
+[${MARK}-bar] [${MARK}-scheme] svg [fill="none"] { fill: none; }
 [${MARK}-bar] .dropdown-menu, [${MARK}-bar] .dropdown-menu a { color: #1d283a !important; }
 [${MARK}-bar] .dropdown-menu svg, [${MARK}-bar] .dropdown-menu svg * { fill: #64748b; }
 /* The search comes from a bar of its own, two lines tall and carrying
@@ -697,7 +700,8 @@ html:not([${SCHEME_ATTRIBUTE}="dark"]) ${PHONE_BAR} .dropdown-menu .new-list-ite
 html:not([${SCHEME_ATTRIBUTE}="dark"]) ${PHONE_BAR} .dropdown-menu .global-user-name { color: #1d283a !important; }
 [${MARK}-scheme-entry] { display: flex !important; align-items: center; gap: 8px; min-height: 40px; letter-spacing: normal; }
 ${PHONE_BAR} [${MARK}-scheme-entry] svg { flex: none; margin: 0; }
-${PHONE_BAR} [${MARK}-scheme-entry] svg path { fill: currentColor !important; }
+${PHONE_BAR} [${MARK}-scheme-entry] svg [fill="currentColor"] { fill: currentColor !important; }
+${PHONE_BAR} [${MARK}-scheme-entry] svg [fill="none"] { fill: none !important; }
 ${DARK} ${PHONE_BAR} .search-bar .input-group *, ${DARK} .p-sidebar-header .search-bar .input-group * { color: #e2e8f0 !important; fill: #e2e8f0 !important; }
 ${DARK} ${PHONE_BAR} .search-bar input::placeholder, ${DARK} .p-sidebar-header .search-bar input::placeholder { color: #cbd5e1 !important; }
 }
